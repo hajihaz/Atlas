@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { auditNsePaperSession } from '../audit_nse_session.mjs';
 
 const accounts = {paperOnly:true,realOrdersEnabled:false,accounts:[
@@ -118,4 +120,35 @@ test('rejects inconsistent or malformed session receipts and date',()=>{
   const invalid=make('2026-11-09');
   invalid.daybook.entry_snapshot_count=-1;
   assert.throws(()=>auditNsePaperSession(invalid),/invalid_daybook_evidence/);
+});
+
+
+const cli = (day, input) => spawnSync(process.execPath, [
+  fileURLToPath(new URL('../audit_nse_session.mjs', import.meta.url)),
+  ...(day === undefined ? [] : [day]),
+], {input:JSON.stringify(input), encoding:'utf8'});
+
+test('CLI rejects input that changes the explicitly requested session',()=>{
+  const actual=cli('2026-11-10',make('2026-11-09'));
+  assert.equal(actual.status,1);
+  assert.equal(actual.stdout,'');
+  assert.match(actual.stderr,/input_session_date_mismatch/);
+});
+
+test('CLI requires the date argument even if input contains a date',()=>{
+  const actual=cli(undefined,make('2026-11-09'));
+  assert.equal(actual.status,1);
+  assert.equal(actual.stdout,'');
+  assert.match(actual.stderr,/invalid_session_date/);
+});
+
+test('CLI accepts matching receipts with or without a duplicate input date',()=>{
+  const input=make('2026-11-09');
+  for (const payload of [input,{...input,day:undefined}]){
+    const actual=cli('2026-11-09',payload);
+    assert.equal(actual.status,0,actual.stderr);
+    const summary=JSON.parse(actual.stdout);
+    assert.equal(summary.day,'2026-11-09');
+    assert.equal(summary.forwardSessionCredited,false);
+  }
 });

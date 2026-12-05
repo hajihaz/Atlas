@@ -24,7 +24,7 @@ Input object shape (substitute actual authorized values; examples are synthetic)
 }
 ```
 
-The explicit `day` argument must equal both evidence dates. The output classifies holidays, weekends, non-authoritative calendar years, or ordinary days. A complete 10/10 *daily archive* does not imply an adequate 09:40 snapshot, licensed data, verified market fills, a certified strategy, or a completed 15-session trial. `forwardSessionCredited` is therefore **always false**. Any date after the calendar's verified coverage must remain unverified, never silently counted.
+The explicit `day` argument must equal both evidence dates. A date in the JSON may repeat that argument, but cannot replace or override it. The output classifies holidays, weekends, non-authoritative calendar years, or ordinary days. A complete 10/10 *daily archive* does not imply an adequate 09:40 snapshot, licensed data, verified market fills, a certified strategy, or a completed 15-session trial. `forwardSessionCredited` is therefore **always false**. Any date after the calendar's verified coverage must remain unverified, never silently counted.
 
 **Operational cautions:** A raw `INCOMPLETE` cohort on a documented full-day holiday should not be called a failed normal session. A scheduled `EXIT` maintenance phase on a holiday does not establish that an actual market order occurred. Conversely, a nonregular-day strategy-order record, or any open/pending virtual exposure, is flagged for human review. **Do not** automatically backfill a holiday, arm a strategy, or mutate a ledger in response to this report.
 
