@@ -49,7 +49,9 @@ class IpoFeedTests(unittest.TestCase):
     def test_bse_outage_keeps_verified_sme_stale_not_live(self):
         from datetime import datetime
 
-        current = datetime.now(UTC).isoformat(timespec="seconds")
+        # Keep the clock inside the synthetic listing's active window.
+        anchor = datetime(2026, 10, 24, 4, 0, tzinfo=UTC)
+        current = anchor.isoformat(timespec="seconds")
         previous = {
             "schemaVersion": 1,
             "generatedAt": current,
@@ -73,7 +75,9 @@ class IpoFeedTests(unittest.TestCase):
             patch.object(ipo, "get_json", return_value=[]),
             patch.object(ipo, "recent_bse_sme", side_effect=ValueError("blocked")),
             patch.object(ipo, "add_unofficial_gmp"),
+            patch.object(ipo, "datetime", wraps=datetime) as clock,
         ):
+            clock.now.side_effect = anchor.astimezone
             result = ipo.build_snapshot(previous)
         self.assertEqual(len(result["issues"]), 1)
         self.assertEqual(result["issues"][0]["company"], "Example SME")
