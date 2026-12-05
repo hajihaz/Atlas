@@ -80,6 +80,12 @@ export function auditNsePaperSession({ day, cohort, daybook, accounts }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const day = process.argv[2];
+  if (!isDay(day)) throw Error('invalid_session_date');
   const input = JSON.parse(readFileSync(0, 'utf8'));
-  console.log(JSON.stringify(auditNsePaperSession({ day, ...input }), null, 2));
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    throw Error('invalid_session_evidence');
+  if (Object.hasOwn(input, 'day') && input.day !== day)
+    throw Error('input_session_date_mismatch');
+  const { cohort, daybook, accounts } = input;
+  console.log(JSON.stringify(auditNsePaperSession({ day, cohort, daybook, accounts }), null, 2));
 }
