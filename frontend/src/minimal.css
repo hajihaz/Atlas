@@ -91,3 +91,51 @@ html[data-theme] .app-footer{color:var(--pm-muted);border-color:var(--pm-border)
  html[data-theme] .sidebar.collapsed .nav-section-name{display:block}
  html[data-theme] .sidebar.collapsed .nav-link>span{display:inline}
 }
+/* Approved Atlas option 01: forest-green identity and chart-first overview. */
+html[data-theme] .sidebar{background:#092d23;color:#edf7f0;border-color:#1c4637}
+html[data-theme] .sidebar .brand-mark{width:48px;height:48px;background:transparent;flex-shrink:0}
+html[data-theme] .sidebar .brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+html[data-theme] .sidebar .brand-copy strong{font-size:23px;letter-spacing:2px;color:#fff}
+html[data-theme] .sidebar .brand-copy small{color:#b8d2c4;letter-spacing:.3px;font-size:10px}
+html[data-theme] .sidebar :is(.nav-section-name,.nav-link,.collapse-button,.account-entry){color:#c6ddd0}
+html[data-theme] .sidebar .nav-section-name{color:#93b6a4}
+html[data-theme] .sidebar .nav-link:is(:hover,.active){background:#14573e;color:#fff}
+html[data-theme] .sidebar .nav-link.active{box-shadow:inset 3px 0 #69e6a2}
+html[data-theme] .sidebar .safety-side{color:#efd19b}
+html[data-theme] .sidebar .sidebar-system-card{background:#103d2f;border-color:#31604a}
+html[data-theme] .sidebar .sidebar-system-card :is(strong,svg){color:#a9edbf}
+html[data-theme] .sidebar .sidebar-system-card span,html[data-theme] .sidebar .account-name small{color:#b5d1c0}
+html[data-theme] .sidebar .account-name strong{color:#fff}
+html[data-theme] .sidebar .user-avatar{background:#174a36;color:#c0eecb;border-color:#356b50}
+html[data-theme] .sidebar .sidebar-footer{border-color:#31604a}
+html[data-theme] .real-hero{position:relative;overflow:hidden;background:var(--pm-canvas);border:0}
+html[data-theme] .real-hero-main{padding:10px 0 8px}
+html[data-theme] .real-hero h1{font-size:clamp(29px,3.7vw,44px)}
+html[data-theme] .real-hero h1 span{color:var(--pm-accent)}
+html[data-theme] .overview-paper-grid{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(230px,1fr);gap:16px}
+html[data-theme] :is(.overview-equity,.overview-paper-stats){padding:22px;min-width:0}
+html[data-theme] .overview-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-theme] .overview-card-head h2,html[data-theme] .overview-paper-stats h2{font-size:18px;margin-top:5px;letter-spacing:-.25px}
+html[data-theme] .overview-range{display:flex;gap:3px;padding:3px;border:1px solid var(--pm-border);border-radius:8px}
+html[data-theme] .overview-range button{background:transparent;border:0;padding:5px 9px;color:var(--pm-muted);font-size:12px;border-radius:5px}
+html[data-theme] .overview-range button[aria-pressed="true"]{background:var(--atlas-button);color:var(--atlas-button-text)}
+html[data-theme] .overview-equity-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin:14px 0}
+html[data-theme] .overview-equity-meta>strong{font-size:clamp(25px,3vw,35px);letter-spacing:-.7px}
+html[data-theme] .overview-equity-meta>span{font-size:12px}
+html[data-theme] .overview-strategy-label{display:flex;align-items:center;gap:10px;color:var(--pm-muted);font-size:12px;flex-wrap:wrap}
+html[data-theme] .overview-strategy-label select{font-size:12px;min-height:32px;max-width:100%}
+html[data-theme] .overview-equity-chart{height:225px;margin-top:12px;min-width:0}
+html[data-theme] .overview-chart-empty{height:180px;display:grid;align-content:center;justify-items:center;gap:12px;color:var(--pm-muted);font-size:13px;text-align:center;border:1px dashed var(--pm-border);border-radius:8px;margin:14px 0}
+html[data-theme] .overview-source{color:var(--pm-muted);font-size:11px;line-height:1.6;margin-top:8px}
+html[data-theme] .overview-paper-stats dl{display:grid;margin:14px 0}
+html[data-theme] .overview-paper-stats dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--pm-border)}
+html[data-theme] .overview-paper-stats dt{color:var(--pm-muted);font-size:13px}
+html[data-theme] .overview-paper-stats dd{margin:0;font-size:17px;font-weight:700}
+html[data-theme] .overview-paper-stats p{display:flex;align-items:center;gap:6px;color:var(--pm-muted);font-size:12px;margin:12px 0}
+html[data-theme] .overview-quick-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+html[data-theme] .overview-quick-links button{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:15px 10px;font-weight:650;font-size:12px;text-align:left}
+html[data-theme] .overview-quick-links button svg{flex-shrink:0;color:var(--pm-accent)}
+html[data-theme] .overview-quick-links button:first-child{background:var(--atlas-button);color:var(--atlas-button-text)}
+html[data-theme] .overview-quick-links button:first-child svg{color:inherit}
+@media(max-width:1100px){html[data-theme] .overview-quick-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){html[data-theme] .overview-paper-grid{grid-template-columns:minmax(0,1fr)}html[data-theme] .overview-quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-theme] .overview-equity,html[data-theme] .overview-paper-stats{padding:16px}}

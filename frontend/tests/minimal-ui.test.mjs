@@ -22,3 +22,16 @@ test('PIN presentation preserves password masking, recovery and same-origin subm
  assert.match(pin,/pin-enroll/);
  assert.match(pin,/pin-login/);
 });
+test('approved Atlas identity uses one scalable mark and a data-backed overview',()=>{
+ const chart=read('../src/components/OverviewPaperChart.tsx'),hero=read('../src/components/RealMarketPage.tsx'),mark=read('../public/atlas-mark.svg');
+ assert.match(app,/src="\/atlas-mark\.svg"/);
+ assert.match(mark,/viewBox="0 0 100 100"/);
+ assert.equal(mark,read('../public/favicon.svg'));
+ assert.match(hero,/OverviewPaperChart openPaper=/);
+ assert.match(chart,/buildCloudPaperSummary\(await response\.json\(\)\)/);
+ assert.match(chart,/d\.lastEquityINR!==null/);
+ assert.match(chart,/points\.length>=2/);
+ assert.match(chart,/Historical snapshot · not live/);
+ assert.match(chart,/row\?\.observedWinRatePct==null/);
+ assert.doesNotMatch(chart,/Math\.random|1000000|62\.7/);
+});

@@ -32,7 +32,7 @@ const nav=[
   {id:'debate',title:'Debate X',Icon:BookOpenText},
   {id:'scalpstorm',title:'ScalpStorm X',Icon:BarChart3},
   {id:'risk',title:'Risk Center',Icon:ShieldCheck},
-  {id:'orders',title:'Orders & Activity',Icon:History},
+  {id:'orders',title:'Paper Trading',Icon:History},
   {id:'audit',title:'Audit & Evidence',Icon:FileClock},
 ] as const;
 const navGroups=[
@@ -42,7 +42,7 @@ const navGroups=[
 ] as const;
 const routeHashes:Record<Page,string>={live:'#live',overview:'#overview',ipo:'#ipo',markets:'#markets',strategies:'#strategies',research:'#research',scalpstorm:'#scalpstorm',debate:'#debate-x',risk:'#risk',orders:'#paper',audit:'#audit'};
 function pageFromHash():Page {
-  return (Object.keys(routeHashes) as Page[]).find(p=>routeHashes[p]===window.location.hash)??'live';
+  return (Object.keys(routeHashes) as Page[]).find(p=>routeHashes[p]===window.location.hash)??'overview';
 }
 const facts=[
   {title:'Live-capital authorization',status:'BLOCKED',text:'Owner/compliance authorisation has not been granted.'},
@@ -114,8 +114,8 @@ export default function App(){
     {mobileOpen&&<button type="button" className="mobile-backdrop" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
     <aside className={'sidebar '+(collapsed?'collapsed ':'')+(mobileOpen?'mobile-open':'')}>
       <div className="brand-section"><button className="brand" onClick={()=>go('overview')} aria-label="Atlas overview" type="button">
-        <span className="brand-mark"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M21 4 39 36H3L21 4Z" stroke="currentColor" strokeWidth="3"/><path d="M14 26h14M21 12v14" stroke="currentColor" strokeWidth="2.4"/></svg></span>
-        {<span className="brand-copy"><strong>ATLAS<span className="brand-dot">.</span></strong><small>Trading workspace</small></span>}
+        <span className="brand-mark"><img src="/atlas-mark.svg" alt="" width="48" height="48"/></span>
+        {<span className="brand-copy"><strong>ATLAS</strong><small>Quantitative Control</small></span>}
       </button><button className="collapse-button" onClick={()=>setCollapsed(v=>!v)} aria-label="Toggle sidebar" type="button"><ChevronLeft size={18}/></button></div>
       <div className="sidebar-inner">
         <nav className="nav-links" aria-label="Main navigation">{navGroups.map(group=><div className="nav-group" key={group.label}>
