@@ -21,8 +21,8 @@ export default function PaperTrialsPage({group,statusMessage,start,pause,resume,
  const resumeReady=group?.sessions.some(s=>s.status!=='running')??false;
  return <section className="paper-forward">
   <div className="sub-page-header"><div className="breadcrumb">ATLAS / FORWARD PAPER SIMULATION</div>
-   <h1>Paper-trading workspace<span className="period">.</span></h1>
-   <p>Track virtual strategy positions from new provider observations, with no real-money trading.</p>
+   <h1>Paper trading</h1>
+   <p>Track your virtual accounts, strategies and trading activity.</p>
   </div>
   <NsePaperAccounts/>
   <div className="research-topnote"><ShieldCheck size={19}/>
