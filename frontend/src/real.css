@@ -14,7 +14,7 @@
  line-height:1.12;letter-spacing:-1.4px;margin:16px 0}
 .real-hero p{color:#b5d3d0;font-size:12px;line-height:1.85;max-width:520px}
 .real-hero-buttons{display:flex;flex-wrap:wrap;gap:11px;margin-top:24px}
-.real-hero .primary-button{background:#89e4b7;color:#12352b!important;font-weight:850;border-radius:9px}
+.real-hero .primary-button{background:#89e4b7;color:#12352b;font-weight:850;border-radius:9px}
 .real-hero .primary-button:disabled{opacity:.75;cursor:wait}
 .real-hero-trust{display:flex;flex-wrap:wrap;gap:15px;margin-top:23px;
  color:#bbd5ce;font-size:10px}
