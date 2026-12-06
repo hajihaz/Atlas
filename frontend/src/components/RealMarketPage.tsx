@@ -1,3 +1,4 @@
+import OverviewPaperChart from './OverviewPaperChart';
 import type {PaperGroup} from '../lib/paperEngine.js';
 import { useEffect, useState } from 'react';
 import {
@@ -47,7 +48,7 @@ function sessionText(phase:string) {
   }
 }
 export default function RealMarketPage({variant='overview',paperGroup,onNavigate}:{
-  variant?:'overview'|'markets';paperGroup?:PaperGroup|null;onNavigate?:(page:'markets'|'risk'|'scalpstorm'|'strategies'|'orders'|'live')=>void;
+  variant?:'overview'|'markets';paperGroup?:PaperGroup|null;onNavigate?:(page:'markets'|'risk'|'scalpstorm'|'strategies'|'orders'|'live'|'ipo'|'research')=>void;
 }) {
   const [data,setData]=useState<MarketSnapshot|null>(null);
   const [error,setError]=useState('');
@@ -88,8 +89,8 @@ export default function RealMarketPage({variant='overview',paperGroup,onNavigate
     <div className="real-hero">
       <div className="real-hero-main">
         <span className="real-eyebrow"><span/> ATLAS / INDIA MARKET INTELLIGENCE</span>
-        <h1>{variant==='overview'?'Your markets. Real data.':'Market watch.'}</h1>
-        <p>All money values in Indian rupees. Provider-backed crypto references, honest NSE connectivity and no fictional profits.</p>
+        <h1>{variant==='overview'?<>Your Quant <span>Trading Lab</span></>:'Market watch.'}</h1>
+        <p>All money values in Indian rupees. Research · Test · Trade virtually · Improve.</p>
         <div className="real-hero-buttons">
           <button className="primary-button" type="button" onClick={()=>onNavigate?.('strategies')}>
             Explore 5 strategies <ArrowRight size={16}/>
@@ -106,6 +107,10 @@ export default function RealMarketPage({variant='overview',paperGroup,onNavigate
         <span>₹</span>
       </div>
     </div>
+    {variant==='overview'&&<><OverviewPaperChart openPaper={()=>onNavigate?.('orders')}/>
+      <div className="overview-quick-links">
+        {([{label:'Paper trading',page:'orders',Icon:Wallet},{label:'Market charts',page:'live',Icon:Activity},{label:'Explore strategies',page:'strategies',Icon:TrendingUp},{label:'IPO intelligence',page:'ipo',Icon:CalendarClock},{label:'Research lab',page:'research',Icon:ShieldCheck}] as const).map(({label,page,Icon})=><button type="button" className="panel" key={page} onClick={()=>onNavigate?.(page)}><Icon size={20}/>{label}<ArrowRight size={15}/></button>)}
+      </div></>}
     <div className="real-market-note"><Activity size={16}/>
       <span>Free public INR observations, live crypto charts and source-based strategy experiments.
         NSE stock charts use TradingView; real-capital orders remain disabled.</span>

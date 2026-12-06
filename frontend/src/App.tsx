@@ -32,9 +32,18 @@ const nav=[
   {id:'debate',title:'Debate X',Icon:BookOpenText},
   {id:'scalpstorm',title:'ScalpStorm X',Icon:BarChart3},
   {id:'risk',title:'Risk Center',Icon:ShieldCheck},
-  {id:'orders',title:'Orders & Activity',Icon:History},
+  {id:'orders',title:'Paper Trading',Icon:History},
   {id:'audit',title:'Audit & Evidence',Icon:FileClock},
 ] as const;
+const navGroups=[
+  {label:'Markets',ids:['overview','live','markets','ipo']},
+  {label:'Research',ids:['strategies','research','scalpstorm','debate']},
+  {label:'Operations',ids:['orders','risk','audit']},
+] as const;
+const routeHashes:Record<Page,string>={live:'#live',overview:'#overview',ipo:'#ipo',markets:'#markets',strategies:'#strategies',research:'#research',scalpstorm:'#scalpstorm',debate:'#debate-x',risk:'#risk',orders:'#paper',audit:'#audit'};
+function pageFromHash():Page {
+  return (Object.keys(routeHashes) as Page[]).find(p=>routeHashes[p]===window.location.hash)??'overview';
+}
 const facts=[
   {title:'Live-capital authorization',status:'BLOCKED',text:'Owner/compliance authorisation has not been granted.'},
   {title:'Authenticated NSE market data',status:'NOT CONNECTED',text:'Broker-owned credentials and licensed data access are required.'},
@@ -82,7 +91,7 @@ function SimplePage({page,go}:{page:Exclude<Page,'overview'|'markets'|'live'|'ip
   </section>;
 }
 export default function App(){
-  const [page,setPage]=useState<Page>(window.location.hash==='#paper'?'orders':window.location.hash==='#ipo'?'ipo':window.location.hash==='#scalpstorm'?'scalpstorm':window.location.hash==='#debate-x'?'debate':'live');
+  const [page,setPage]=useState<Page>(pageFromHash);
   const [collapsed,setCollapsed]=useState(false);
   const [mobileOpen,setMobileOpen]=useState(false);
   const [notices,setNotices]=useState(false);
@@ -91,33 +100,38 @@ export default function App(){
   useEffect(()=>{
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme=theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f7f9fc':'#090f17');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#faf9f6':'#101713');
     try{window.localStorage.setItem(THEME_KEY, theme);}catch{/* restricted browser storage */}
   },[theme]);
-  function go(next:Page){if(next==='orders')window.history.replaceState(null,'','#paper');else if(next==='ipo')window.history.replaceState(null,'','#ipo');else if(next==='debate')window.history.replaceState(null,'','#debate-x');else if(window.location.hash==='#paper'||window.location.hash==='#ipo'||window.location.hash==='#debate-x')window.history.replaceState(null,'',window.location.pathname+window.location.search);setPage(next);setMobileOpen(false);setNotices(false);window.scrollTo({top:0,behavior:'auto'});}
+  useEffect(()=>{
+    const onHash=()=>{setPage(pageFromHash());setMobileOpen(false);setNotices(false);window.scrollTo({top:0,behavior:'auto'});};
+    window.addEventListener('hashchange',onHash);
+    return ()=>window.removeEventListener('hashchange',onHash);
+  },[]);
+  function go(next:Page){if(window.location.hash!==routeHashes[next])window.location.hash=routeHashes[next];setPage(next);setMobileOpen(false);setNotices(false);window.scrollTo({top:0,behavior:'auto'});}
   const label=nav.find(item=>item.id===page)?.title??'Overview';
   return <div className={'app-shell '+(collapsed?'sidebar-collapsed':'')}>
     {mobileOpen&&<button type="button" className="mobile-backdrop" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
     <aside className={'sidebar '+(collapsed?'collapsed ':'')+(mobileOpen?'mobile-open':'')}>
       <div className="brand-section"><button className="brand" onClick={()=>go('overview')} aria-label="Atlas overview" type="button">
-        <span className="brand-mark"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M21 4 39 36H3L21 4Z" stroke="currentColor" strokeWidth="3"/><path d="M14 26h14M21 12v14" stroke="currentColor" strokeWidth="2.4"/></svg></span>
-        {!collapsed&&<span className="brand-copy"><strong>ATLAS<span className="brand-dot">.</span></strong><small>QUANTITATIVE SYSTEMS</small></span>}
+        <span className="brand-mark"><img src="/atlas-mark.svg" alt="" width="48" height="48"/></span>
+        {<span className="brand-copy"><strong>ATLAS</strong><small>Quantitative Control</small></span>}
       </button><button className="collapse-button" onClick={()=>setCollapsed(v=>!v)} aria-label="Toggle sidebar" type="button"><ChevronLeft size={18}/></button></div>
-      <div className="sidebar-inner"><div className="nav-section-name">{!collapsed?'WORKSPACE':'•••'}</div>
-        <nav className="nav-links" aria-label="Main navigation">{nav.map(({id,title,Icon})=>
-          <button key={id} type="button" title={title} className={'nav-link '+(page===id?'active':'')}
-            onClick={()=>go(id)} aria-current={page===id?'page':undefined}><Icon size={19}/>
-            {!collapsed&&<span>{title}</span>}{!collapsed&&page===id&&<span className="active-indicator"/>}
-          </button>)}</nav>
-        <button className="nav-link safety-side" title="Capital execution locked" type="button" onClick={()=>go('risk')}><LockKeyhole size={18}/>{!collapsed&&<span>Capital locked</span>}</button>
+      <div className="sidebar-inner">
+        <nav className="nav-links" aria-label="Main navigation">{navGroups.map(group=><div className="nav-group" key={group.label}>
+          {<div className="nav-section-name">{group.label}</div>}
+          {group.ids.map(id=>{const {title,Icon}=nav.find(item=>item.id===id)!;return <button key={id} type="button" title={title} className={'nav-link '+(page===id?'active':'')}
+            onClick={()=>go(id)} aria-current={page===id?'page':undefined}><Icon size={18}/><span>{title}</span></button>;})}
+        </div>)}</nav>
+        <button className="nav-link safety-side" title="Capital execution locked" type="button" onClick={()=>go('risk')}><LockKeyhole size={18}/><span>Capital locked</span></button>
       </div>
-      <div className="sidebar-footer">{!collapsed&&<div className="sidebar-system-card"><span className="status-led"/><div><strong>Public read-only</strong><span>Real INR references only</span></div><ShieldCheck size={17}/></div>}
-        <button className="account-entry" type="button" onClick={()=>go('audit')}><span className="user-avatar">A</span>{!collapsed&&<span className="account-name"><strong>Atlas Console</strong><small>Market observations</small></span>}<MoreHorizontal size={17}/></button>
+      <div className="sidebar-footer">{<div className="sidebar-system-card"><span className="status-led"/><div><strong>Paper mode</strong><span>No real money</span></div><ShieldCheck size={17}/></div>}
+        <button className="account-entry" type="button" onClick={()=>go('audit')}><span className="user-avatar">A</span>{<span className="account-name"><strong>Atlas Console</strong><small>Market observations</small></span>}<MoreHorizontal size={17}/></button>
       </div>
     </aside>
     <div className="app-body"><header className="topbar">
       <div className="topbar-left"><button className="icon-button mobile-menu" type="button" onClick={()=>setMobileOpen(true)} aria-label="Open menu"><Menu size={22}/></button>
-        <span className="topbar-context"><span className="topbar-world"><Command size={15}/></span><span className="workspace-label">Atlas Workspace</span><ChevronRight size={14}/><strong>{label}</strong></span></div>
+        <span className="topbar-context"><strong>{label}</strong></span></div>
       <div className="topbar-right"><button type="button" className="icon-button theme-toggle" aria-label={theme === 'light'?'Switch to dark theme':'Switch to light theme'} aria-pressed={theme === 'dark'} onClick={()=>setTheme(v=>v==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sun size={18}/>}</button>
         <span className="topbar-mode"><span className="mode-dot"/> Read-only INR</span><div className="topbar-separator"/>
         <div className="notice-wrap"><button type="button" className="icon-button header-bell" onClick={()=>setNotices(v=>!v)} aria-label="System notices"><Bell size={18}/><span className="notification-dot"/></button>

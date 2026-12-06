@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Atlas peak and ascending candles">
+ <defs><linearGradient id="peak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9cf797"/><stop offset="1" stop-color="#10a65b"/></linearGradient></defs>
+ <path fill="url(#peak)" d="M9 88 49 8 66 41 51 53 49 38 25 88Z"/>
+ <path fill="#087c45" d="M49 8 66 41 51 53 49 38Z"/>
+ <path fill="#19b766" d="m52 63 15-10 18 35H66Z"/>
+ <path fill="#58df9c" d="M9 88 28 65 82 38 33 81 20 88Z"/>
+ <g fill="#5bf29c" stroke="#5bf29c" stroke-width="1.7"><path d="M69 21v19M80 13v20M90 5v20"/><path d="M66 26h6v9h-6zM77 18h6v10h-6zM87 10h6v10h-6z"/></g>
+</svg>
