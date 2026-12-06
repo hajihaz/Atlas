@@ -94,4 +94,7 @@ def test_bad_git_commit_rejected():
 
 def test_atlas_direct_link_opens_scalpstorm_without_router():
     ui = (ROOT / "frontend/src/App.tsx").read_text()
-    assert "window.location.hash==='#scalpstorm'" in ui
+    assert "scalpstorm:'#scalpstorm'" in ui
+    assert "routeHashes[p]===window.location.hash" in ui
+    assert "useState<Page>(pageFromHash)" in ui
+    assert "addEventListener('hashchange'" in ui
