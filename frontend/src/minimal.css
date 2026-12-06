@@ -45,7 +45,7 @@ html[data-theme] :is(.secondary-button,.premium-outline-button){background:var(-
 html[data-theme] :is(.primary-button,.secondary-button,.premium-outline-button):hover{transform:none;box-shadow:none;filter:brightness(.96)}
 html[data-theme] :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px}
 html[data-theme] :is(input,select,textarea){font:inherit;min-height:38px;border-radius:8px;border:1px solid var(--pm-border);background:var(--pm-surface);color:var(--pm-ink);padding:8px 10px;max-width:100%}
-html[data-theme] :is(.real-hero,.ipo-page .ipo-hero,.premium-hero){background:var(--atlas-soft);border:1px solid var(--pm-border);color:var(--pm-ink);box-shadow:none;border-radius:12px;min-height:0}
+html[data-theme] :is(.real-hero,.premium-hero),html[data-theme] .ipo-page .ipo-hero{background:var(--atlas-soft);border:1px solid var(--pm-border);color:var(--pm-ink);box-shadow:none;border-radius:12px;min-height:0}
 html[data-theme] .real-hero{display:block;padding:0}
 html[data-theme] .real-hero-main{padding:25px 28px;max-width:none}
 html[data-theme] .real-hero-art{display:none}
@@ -108,8 +108,8 @@ html[data-theme] .sidebar .sidebar-system-card span,html[data-theme] .sidebar .a
 html[data-theme] .sidebar .account-name strong{color:#fff}
 html[data-theme] .sidebar .user-avatar{background:#174a36;color:#c0eecb;border-color:#356b50}
 html[data-theme] .sidebar .sidebar-footer{border-color:#31604a}
-html[data-theme] .real-hero{position:relative;overflow:hidden;background:var(--pm-canvas);border:0}
-html[data-theme] .real-hero-main{padding:10px 0 8px}
+html[data-theme] .real-market-root .real-hero{position:relative;overflow:hidden;background:transparent;border:0;box-shadow:none}
+html[data-theme] .real-hero-main{padding:18px 0 12px;max-width:none}
 html[data-theme] .real-hero h1{font-size:clamp(29px,3.7vw,44px)}
 html[data-theme] .real-hero h1 span{color:var(--pm-accent)}
 html[data-theme] .overview-paper-grid{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(230px,1fr);gap:16px}
@@ -139,3 +139,46 @@ html[data-theme] .overview-quick-links button:first-child{background:var(--atlas
 html[data-theme] .overview-quick-links button:first-child svg{color:inherit}
 @media(max-width:1100px){html[data-theme] .overview-quick-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){html[data-theme] .overview-paper-grid{grid-template-columns:minmax(0,1fr)}html[data-theme] .overview-quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-theme] .overview-equity,html[data-theme] .overview-paper-stats{padding:16px}}
+
+
+/* Accessible control palette: both foreground and background are set together. */
+html[data-theme="light"]{
+ --atlas-button-hover:#145031;--atlas-secondary-hover:#eef5ee;
+ --atlas-secondary-ink:#17563a;--atlas-control-border:#9eafa5;
+ --atlas-positive:#12623b;--atlas-warning:#805314;--atlas-danger:#a52d36;
+}
+html[data-theme="dark"]{
+ --atlas-button-hover:#c0ebc7;--atlas-secondary-hover:#293d30;
+ --atlas-secondary-ink:#bce6c6;--atlas-control-border:#708b78;
+ --atlas-positive:#a5d9ae;--atlas-warning:#f0c17d;--atlas-danger:#ffb4ab;
+}
+html[data-theme] .app-shell .primary-button,
+html[data-theme] .app-shell .real-hero .primary-button,
+html[data-theme] .app-shell .premium-hero .primary-button{
+ background:var(--atlas-button);color:var(--atlas-button-text);border:1px solid transparent;box-shadow:none;
+}
+html[data-theme] .app-shell .primary-button:hover,
+html[data-theme] .app-shell .primary-button:focus-visible{background:var(--atlas-button-hover);color:var(--atlas-button-text);filter:none}
+html[data-theme] .app-shell :is(.secondary-button,.premium-outline-button){
+ background:var(--pm-surface);color:var(--atlas-secondary-ink);border:1px solid var(--atlas-control-border);
+}
+html[data-theme] .app-shell :is(.secondary-button,.premium-outline-button):hover,
+html[data-theme] .app-shell :is(.secondary-button,.premium-outline-button):focus-visible{
+ background:var(--atlas-secondary-hover);color:var(--atlas-secondary-ink);filter:none;
+}
+html[data-theme] .app-shell :is(.primary-button,.secondary-button,.premium-outline-button) svg{color:currentColor}
+html[data-theme] .real-hero-trust svg{color:var(--pm-accent)}
+html[data-theme] .real-hero .real-eyebrow{color:var(--pm-muted)}
+html[data-theme] .real-hero .real-eyebrow>span{background:var(--pm-accent)}
+html[data-theme] .real-hero .real-hero-trust{font-size:12px}
+html[data-theme] .app-shell .overview-range button[aria-pressed="true"]{color:var(--atlas-button-text);background:var(--atlas-button)}
+html[data-theme] .app-shell .overview-range button:not([aria-pressed="true"]):hover{background:var(--atlas-secondary-hover)}
+html[data-theme] .app-shell .overview-strategy-label select{border-color:var(--atlas-control-border)}
+html[data-theme] .app-shell .ipo-accent{color:var(--pm-accent)}
+html[data-theme] .app-shell .live-ticker .live-good{color:var(--atlas-positive)}
+html[data-theme] .app-shell .live-ticker .live-warning{color:var(--atlas-warning)}
+html[data-theme] .app-shell .overview-equity-meta .neutral{color:var(--pm-muted)}
+html[data-theme] .app-shell .overview-chart-empty{color:var(--pm-muted)}
+html[data-theme] .app-shell .overview-source{color:var(--pm-muted)}
+html[data-theme] .app-shell .sidebar :is(button,a):focus-visible{outline-color:#a5efb4}
+@media(max-width:800px){html[data-theme] .real-hero-main{padding:10px 0 12px}}
