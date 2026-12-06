@@ -183,7 +183,7 @@ export default function LiveLabPage({goStrategies,goMarkets,goScalpStorm}:Props)
 
   return <section className="live-lab" aria-labelledby="live-title">
     <div className="sub-page-header"><div className="breadcrumb">ATLAS / LIVE PAPER LAB</div>
-      <h1 id="live-title">Live market command center<span className="period">.</span></h1>
+      <h1 id="live-title">Live markets</h1>
       <p>Automatic public INR crypto observations, selectable source-backed charts and clear connection status. No fabricated trades.</p></div>
     <div className="live-ticker panel">
       <div><small>INDIA STANDARD TIME · LIVE CLOCK</small>
