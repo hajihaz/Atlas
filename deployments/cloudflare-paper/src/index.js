@@ -28,6 +28,7 @@ import {archiveEtfDaily,readEtfDaily} from './etf-daily-archive.js';
 import {runRawEtfResearch,readRawEtfResearch} from './etf-raw-research.js';
 import {verifyNseSourceReachability} from './nse-source-probe.js';
 import {ownerSessionValid,createOwnerSession,clearOwnerSession} from './owner-session.js';
+import {enrollPin,verifyPin,pinSessionSecret,validPin} from './owner-pin.js';
 import {archiveNseReference,verifyNseReference,scheduledNseReferenceStep} from './nse-reference-archive.js';
 const MAX_DELAY=90000,MAX_STALENESS=15000,CAPITAL=10000000;
 const SYMBOL=/^(?=.{1,30}$)(?=.*[A-Z])[A-Z0-9&-]+$/;
@@ -407,19 +408,41 @@ export default {
  configured:Boolean(env.DB&&typeof env.OWNER_TOKEN==='string'&&env.OWNER_TOKEN.length>=32&&env.FEED_SOURCE_ID==='UPSTOX_ANALYTICS_READONLY_V3'&&env.UPSTOX_FEED_ENABLED==='true'&&typeof env.UPSTOX_ANALYTICS_TOKEN==='string'&&env.UPSTOX_ANALYTICS_TOKEN.length>=100),
  feedSourceConfigured:Boolean(env.FEED_SOURCE_ID==='UPSTOX_ANALYTICS_READONLY_V3'&&env.UPSTOX_FEED_ENABLED==='true'&&typeof env.UPSTOX_ANALYTICS_TOKEN==='string'&&env.UPSTOX_ANALYTICS_TOKEN.length>=100)});if(!env.DB)return reply({error:'D1_NOT_CONNECTED'},503);
  const actions={'/api/cloud-paper/context-source-check':'GET','/api/cloud-paper/supplemental-source':'GET','/api/cloud-paper/session':'SESSION','/api/cloud-paper/home-market':'GET','/api/cloud-paper/state':'GET','/api/cloud-paper/daybook':'GET','/api/cloud-paper/data-availability':'GET','/api/cloud-paper/market-replay':'GET','/api/cloud-paper/live-minute-status':'GET','/api/cloud-paper/forward-x-journal':'GET','/api/cloud-paper/strategy-journal':'GET','/api/cloud-paper/top-volume-history':'GET','/api/cloud-paper/nifty-opening':'GET','/api/cloud-paper/nse-eod-top':'GET','/api/cloud-paper/nifty-source-check':'GET','/api/cloud-paper/nifty-ohlc-check':'GET','/api/cloud-paper/feed-check':'GET','/api/cloud-paper/mis-source-check':'GET','/api/cloud-paper/nse-source-check':'GET','/api/cloud-paper/nse-reference':'GET','/api/cloud-paper/history-pilot':'GET','/api/cloud-paper/history-cohort':'GET','/api/cloud-paper/history-backtest':'GET','/api/cloud-paper/seven-strategies':'GET','/api/cloud-paper/strategy-replay':'GET','/api/cloud-paper/daily-cohort':'GET','/api/cloud-paper/daily-source-check':'GET','/api/cloud-paper/etf-source-check':'GET','/api/cloud-paper/etf-daily':'GET','/api/cloud-paper/etf-raw-research':'GET','/api/cloud-paper/period-rank':'GET','/api/cloud-paper/recover-carryovers':'POST','/api/cloud-paper/paper-book-status':'GET','/api/cloud-paper/seven-accounts':'GET','/api/cloud-paper/orders':'POST','/api/cloud-paper/cancel':'POST','/api/cloud-paper/quotes':'POST'};
+ if(path==='/api/cloud-paper/pin-enroll'||path==='/api/cloud-paper/pin-login'){
+  if(req.method!=='POST')return reply({error:'METHOD_NOT_ALLOWED'},405);
+  const enroll=path.endsWith('/pin-enroll');
+  if(enroll&&!authorized(req,env.OWNER_TOKEN))return reply({error:'UNAUTHORIZED'},401);
+  try{
+   if(req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'INVALID_PIN_REQUEST'},400);
+   const raw=await req.text();if(raw.length>100)return reply({error:'INVALID_PIN_REQUEST'},400);
+   const data=JSON.parse(raw);
+   if(!validPin(data?.pin))return reply({error:'INVALID_PIN_REQUEST'},400);
+   if(enroll)await enrollPin(env.DB,env.OWNER_TOKEN,data.pin);
+   const secret=enroll?await pinSessionSecret(env.DB,env.OWNER_TOKEN):await verifyPin(env.DB,env.OWNER_TOKEN,data.pin);
+   if(!secret)return reply({error:'PIN_DENIED_USE_RECOVERY'},401);
+   const session=await createOwnerSession(secret,now);
+   const result=reply({connected:true,mode:'PAPER_ONLY',realOrdersEnabled:false,expiresAt:session.expiresAt});
+   result.headers.set('Set-Cookie',session.cookie);return result;
+  }catch{return reply({error:'PIN_SERVICE_UNAVAILABLE'},503);}
+ }
  if(!Object.hasOwn(actions,path))return reply({error:'NOT_FOUND'},404);
+ async function readOnlyPinSecret(){
+  if(!req.headers.get('Cookie')?.includes('atlas_owner_session='))return null;
+  try{const secret=await pinSessionSecret(env.DB,env.OWNER_TOKEN);return secret&&await ownerSessionValid(req,secret,now)?secret:null;}catch{return null;}
+ }
  if(path.endsWith('/session')){
   if(!['GET','POST','DELETE'].includes(req.method))return reply({error:'METHOD_NOT_ALLOWED'},405);
   if(req.method==='DELETE'){const result=reply({connected:false,realOrdersEnabled:false});result.headers.set('Set-Cookie',clearOwnerSession());return result;}
   const allowed=req.method==='POST'?authorized(req,env.OWNER_TOKEN):await ownerSessionValid(req,env.OWNER_TOKEN,now);
-  if(!allowed)return reply({error:'UNAUTHORIZED'},401);
-  const session=await createOwnerSession(env.OWNER_TOKEN,now);
+  const secret=allowed?env.OWNER_TOKEN:req.method==='GET'?await readOnlyPinSecret():null;
+  if(!secret)return reply({error:'UNAUTHORIZED'},401);
+  const session=await createOwnerSession(secret,now);
   const result=reply({connected:true,mode:'PAPER_ONLY',realOrdersEnabled:false,expiresAt:session.expiresAt});
   result.headers.set('Set-Cookie',session.cookie);return result;
  }
  if(req.method!==actions[path]&&!(path.endsWith('/history-pilot')&&req.method==='POST')&&!(path.endsWith('/history-cohort')&&req.method==='POST')&&!(path.endsWith('/daily-cohort')&&req.method==='POST')&&!(path.endsWith('/nse-reference')&&req.method==='POST')&&!(path.endsWith('/etf-daily')&&req.method==='POST')&&!(path.endsWith('/etf-raw-research')&&req.method==='POST'))return reply({error:'METHOD_NOT_ALLOWED'},405);
  const allowed=path.endsWith('/quotes')?authorized(req,env.FEED_TOKEN):
-  authorized(req,env.OWNER_TOKEN)||await ownerSessionValid(req,env.OWNER_TOKEN,now);
+  authorized(req,env.OWNER_TOKEN)||await ownerSessionValid(req,env.OWNER_TOKEN,now)||(req.method==='GET'&&Boolean(await readOnlyPinSecret()));
  if(!allowed)return reply({error:'UNAUTHORIZED'},401);
  try {if(path.endsWith('/home-market'))return reply(await homeMarketQuotes(env,now));
  if(path.endsWith('/state'))return reply(await overview(env.DB,now));
