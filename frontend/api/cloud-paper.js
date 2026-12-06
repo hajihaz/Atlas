@@ -2,7 +2,7 @@
 // Upstream must be a separately hosted, persistent cloud paper worker.
 // Restore owner-only reporting without exposing virtual order submission or cancellation.
 // Keep all trading mutations behind the separately reviewed paper execution boundary.
-const allowed = Object.freeze({status: ['GET'], session: ['GET','POST','DELETE'], state: ['GET'], 'home-market': ['GET'], daybook: ['GET'], 'data-availability': ['GET'], 'market-replay': ['GET'], 'top-volume-history': ['GET'], 'nifty-opening': ['GET'], 'nse-eod-top': ['GET'], 'seven-strategies': ['GET'], 'seven-accounts': ['GET'], 'strategy-replay': ['GET'], 'strategy-journal': ['GET'], 'etf-raw-research': ['GET'], 'daily-cohort': ['GET'], 'period-rank': ['GET'], 'feed-check': ['GET']});
+const allowed = Object.freeze({status: ['GET'], session: ['GET','POST','DELETE'], 'pin-login':['POST'], 'pin-enroll':['POST'], state: ['GET'], 'home-market': ['GET'], daybook: ['GET'], 'data-availability': ['GET'], 'market-replay': ['GET'], 'top-volume-history': ['GET'], 'nifty-opening': ['GET'], 'nse-eod-top': ['GET'], 'seven-strategies': ['GET'], 'seven-accounts': ['GET'], 'strategy-replay': ['GET'], 'strategy-journal': ['GET'], 'etf-raw-research': ['GET'], 'daily-cohort': ['GET'], 'period-rank': ['GET'], 'feed-check': ['GET']});
 function sessionCookie(raw){
  if(typeof raw!=='string'||raw.length>4096)return null;
  return raw.match(/(?:^|;\s*)(atlas_owner_session=[a-zA-Z0-9._-]{40,180})(?:;|$)/)?.[1]??null;
@@ -43,7 +43,10 @@ export default async function handler(req,res) {
   }
   const bearer=typeof req.headers.authorization==='string'&&/^Bearer [^\s]{32,256}$/.test(req.headers.authorization)?req.headers.authorization:null;
   const cookie=sessionCookie(req.headers.cookie);
-  if(path!=='session'&&!bearer&&!cookie)return res.status(401).json({error:'unauthorized'});
+  const pinAction=path==='pin-login'||path==='pin-enroll';
+  if(pinAction&&(typeof req.headers.host!=='string'||req.headers.origin!=='https://'+req.headers.host))return res.status(403).json({error:'origin_required'});
+  if(path==='pin-enroll'&&!bearer)return res.status(401).json({error:'unauthorized'});
+  if(path!=='session'&&!pinAction&&!bearer&&!cookie)return res.status(401).json({error:'unauthorized'});
   if(path==='session'&&req.method==='POST'&&!bearer)return res.status(401).json({error:'unauthorized'});
   if(path==='session'&&req.method==='GET'&&!cookie)return res.status(401).json({error:'unauthorized'});
   if(path==='session'&&req.method==='DELETE'&&!bearer&&!cookie)return res.status(401).json({error:'unauthorized'});
@@ -57,6 +60,7 @@ export default async function handler(req,res) {
   if(req.method==='POST'){
     if(req.headers['content-type']?.split(';')[0]!=='application/json')
       return res.status(415).json({error:'JSON required'});
+    if(pinAction&&(!req.body||typeof req.body.pin!=='string'||!/^\d{6}$/.test(req.body.pin)||Object.keys(req.body).length!==1))return res.status(400).json({error:'invalid_pin'});
     body=JSON.stringify(req.body);
     if(body.length>20_000)return res.status(413).json({error:'request_too_large'});
   }
@@ -73,7 +77,7 @@ export default async function handler(req,res) {
     });
     const contentType=upstream.headers.get('content-type')||'';
     if(!contentType.startsWith('application/json'))throw Error('invalid upstream');
-    if(path==='session'){
+    if(path==='session'||pinAction){
       const setCookie=upstream.headers.get('set-cookie');
       if(setCookie?.startsWith('atlas_owner_session=')&&setCookie.includes('HttpOnly')&&setCookie.includes('Secure')&&setCookie.includes('SameSite=Strict'))
         res.setHeader('Set-Cookie',setCookie);

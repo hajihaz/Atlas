@@ -183,3 +183,26 @@ test('owner session revocation is authenticated and same-origin only',async()=>{
   else process.env.ATLAS_PAPER_BACKEND_URL=old;
  }
 });
+
+test('PIN gateway enforces same-origin and recovery authorization, then passes only six-digit PIN',async()=>{
+ const old=process.env.ATLAS_PAPER_BACKEND_URL,saved=globalThis.fetch;
+ process.env.ATLAS_PAPER_BACKEND_URL='https://paper.example';
+ const make=(action,pin,authorization='')=>({...req(action,'POST',authorization),body:{pin},headers:{authorization,'content-type':'application/json',host:'atlas.example',origin:'https://atlas.example'}});
+ let calls=0;
+ globalThis.fetch=async(url,opts)=>{
+  calls++;assert.ok(url.endsWith('/pin-login')||url.endsWith('/pin-enroll'));
+  assert.deepEqual(JSON.parse(opts.body),{pin:'123456'});
+  assert.equal(opts.method,'POST');
+  return {status:200,headers:{get:k=>k==='content-type'?'application/json':k==='set-cookie'?'atlas_owner_session=v1.1793630000.'+'a'.repeat(32)+'.'+'b'.repeat(64)+'; Path=/api/cloud-paper; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict':null},json:async()=>({connected:true,realOrdersEnabled:false})};
+ };
+ try{
+  const cross=make('pin-login','123456');cross.headers.origin='https://evil.example';
+  let out=reply();await handler(cross,out);assert.equal(out.statusCode,403);
+  out=reply();await handler(make('pin-enroll','123456'),out);assert.equal(out.statusCode,401);
+  out=reply();await handler(make('pin-login','12345'),out);assert.equal(out.statusCode,400);
+  assert.equal(calls,0);
+  out=reply();await handler(make('pin-login','123456'),out);assert.equal(out.statusCode,200);assert.match(out.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Strict/);
+  out=reply();await handler(make('pin-enroll','123456','Bearer '+'X'.repeat(64)),out);assert.equal(out.statusCode,200);
+  assert.equal(calls,2);
+ }finally{globalThis.fetch=saved;if(old===undefined)delete process.env.ATLAS_PAPER_BACKEND_URL;else process.env.ATLAS_PAPER_BACKEND_URL=old}
+});
